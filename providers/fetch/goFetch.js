@@ -7,6 +7,7 @@ const { default: axiosRetry, exponentialDelay, isNetworkOrIdempotentRequestError
 const { parse: htmlParser } = require('node-html-parser')
 const { parse: spdxParser } = require('@clearlydefined/spdx')
 const FetchResult = require('../../lib/fetchResult')
+const semver = require('semver')
 
 const providerMap = {
   golang: 'https://proxy.golang.org'
@@ -88,9 +89,9 @@ class GoFetch extends AbstractFetch {
     const url = replace_encoded_url.replace(/null\//g, '')
 
     const response = await requestPromise({ url })
-    const versions = response.toString().split('\n').sort()
+    const versions = response.toString().split('\n').filter(Boolean).sort(semver.compare)
 
-    // return last version in sorted versions array
+    // return last version in semver-sorted versions array
     return versions[versions.length - 1]
   }
 

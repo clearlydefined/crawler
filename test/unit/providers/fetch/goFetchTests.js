@@ -30,6 +30,14 @@ describe('Go utility functions', () => {
       `${goBaseURL}github.com/Azure/azure-event-hubs-go/v3/@v/v3.2.0.zip`
     )
   })
+
+  it('sorts versions semantically when resolving the latest version', async () => {
+    const FetchWithVersions = proxyquire('../../../../providers/fetch/goFetch', {
+      '../../lib/fetch': { callFetch: () => 'v1.9.1\nv1.28.0\nv1.0.0', getStream: () => {} }
+    })
+    const fetch = FetchWithVersions({})
+    expect(await fetch._getLatestVersion({ namespace: 'go.uber.org', name: 'zap' })).to.equal('v1.28.0')
+  })
 })
 
 const hashes = {
