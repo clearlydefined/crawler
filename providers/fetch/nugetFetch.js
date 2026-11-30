@@ -79,6 +79,7 @@ class NuGetFetch extends AbstractFetch {
 
   // https://docs.microsoft.com/en-us/nuget/reference/package-versioning#normalized-version-numbers
   _normalizeVersion(version) {
+    version = version.split('+')[0]
     const parts = version.split('-')
     const trimmed = parts[0].split('.').map(part => trimStart(part, '0') || '0')
     return [(trimmed[3] === '0' ? trimmed.slice(0, 3) : trimmed).join('.'), ...parts.slice(1)].filter(x => x).join('-')
