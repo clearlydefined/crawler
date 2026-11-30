@@ -25,6 +25,8 @@ describe('NuGet fetch', () => {
     expect(NuGetFetch({})._normalizeVersion('3.0.0-alpha')).to.equal('3.0.0-alpha')
     expect(NuGetFetch({})._normalizeVersion('2.1.0-preview2-final')).to.equal('2.1.0-preview2-final')
     expect(NuGetFetch({})._normalizeVersion('4.5.0-preview2-26406-04')).to.equal('4.5.0-preview2-26406-04')
+    expect(NuGetFetch({})._normalizeVersion('1.2.3+githash')).to.equal('1.2.3')
+    expect(NuGetFetch({})._normalizeVersion('1.0.0-Preview.1+build7')).to.equal('1.0.0-Preview.1')
   })
 })
 
