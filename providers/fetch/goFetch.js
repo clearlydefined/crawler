@@ -2,6 +2,7 @@ const { clone } = require('lodash')
 const { callFetch: requestPromise, getStream } = require('../../lib/fetch')
 const AbstractFetch = require('./abstractFetch')
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const axios = require('axios')
 const { default: axiosRetry, exponentialDelay, isNetworkOrIdempotentRequestError } = require('axios-retry')
 const { parse: htmlParser } = require('node-html-parser')
@@ -127,9 +128,13 @@ class GoFetch extends AbstractFetch {
       this.logger.error(this._google_proxy_error_string(error))
       return false
     }
-    const status = await new Promise(resolve => {
-      response.data.pipe(fs.createWriteStream(destination)).on('finish', () => resolve(true))
-    })
+    let status = false
+    try {
+      await pipeline(response.data, fs.createWriteStream(destination))
+      status = true
+    } catch (error) {
+      this.logger.error(error)
+    }
     if (status) {
       return true
     }

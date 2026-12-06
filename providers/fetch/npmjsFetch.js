@@ -4,6 +4,7 @@
 const AbstractFetch = require('./abstractFetch')
 const { callFetch: requestPromise, getStream } = require('../../lib/fetch')
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const { clone, get } = require('lodash')
 const FetchResult = require('../../lib/fetchResult')
 
@@ -48,9 +49,7 @@ class NpmFetch extends AbstractFetch {
     if (response.statusCode !== 200) {
       throw new Error(`${response.statusCode} ${response.message}`)
     }
-    await new Promise(resolve => {
-      response.data.pipe(fs.createWriteStream(destination)).on('finish', () => resolve(null))
-    })
+    await pipeline(response.data, fs.createWriteStream(destination))
   }
 
   // query npmjs to get the latest and fullest metadata. Turns out that there is somehow more in the

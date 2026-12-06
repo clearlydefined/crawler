@@ -6,6 +6,7 @@ const { callFetch, getStream } = require('../../lib/fetch')
 const { clone, get } = require('lodash')
 const { promisify } = require('node:util')
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const exists = promisify(fs.exists)
 const readdir = promisify(fs.readdir)
 const lstat = promisify(fs.lstat)
@@ -103,11 +104,12 @@ class MavenBasedFetch extends AbstractFetch {
       const url = this._buildUrl(spec, extension)
       const status = await new Promise(resolve => {
         this._handleRequestStream(url)
-          .then(response => {
+          .then(async response => {
             if (response.statusCode !== 200) {
               return resolve(false)
             }
-            response.data.pipe(fs.createWriteStream(destination)).on('finish', () => resolve(true))
+            await pipeline(response.data, fs.createWriteStream(destination))
+            resolve(true)
           })
           .catch(error => {
             this.logger.error(error)

@@ -5,6 +5,7 @@ const AbstractFetch = require('./abstractFetch')
 const { getStream } = require('../../lib/fetch')
 const requestRetry = require('../../lib/fetch').callFetchWithRetry
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const zlib = require('node:zlib')
 const path = require('node:path')
 const { clone, get } = require('lodash')
@@ -65,9 +66,7 @@ class RubyGemsFetch extends AbstractFetch {
     if (response.statusCode !== 200) {
       throw new Error(`${response.statusCode} ${response.message}`)
     }
-    await new Promise(resolve => {
-      response.data.pipe(fs.createWriteStream(destination)).on('finish', () => resolve(null))
-    })
+    await pipeline(response.data, fs.createWriteStream(destination))
   }
 
   async _createDocument(dir, registryData, hashes) {
