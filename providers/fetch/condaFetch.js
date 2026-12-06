@@ -4,6 +4,7 @@
 const AbstractFetch = require('./abstractFetch')
 const { clone } = require('lodash')
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const memCache = require('memory-cache')
 const { getStream } = require('../../lib/fetch')
 const FetchResult = require('../../lib/fetchResult')
@@ -164,9 +165,7 @@ class CondaFetch extends AbstractFetch {
     if (response.statusCode !== 200) {
       throw new Error(`${response.statusCode} ${response.message}`)
     }
-    return new Promise(resolve => {
-      response.data.pipe(fs.createWriteStream(destination)).on('finish', resolve)
-    })
+    await pipeline(response.data, fs.createWriteStream(destination))
   }
 
   async _cachedDownload(cacheKey, sourceUrl, cacheDuration, fileDstLocation) {

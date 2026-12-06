@@ -4,6 +4,7 @@
 const AbstractFetch = require('./abstractFetch')
 const nodeRequest = require('../../lib/fetch')
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const spdxCorrect = require('spdx-correct')
 const SPDX = require('@clearlydefined/spdx')
 const { findLastKey, get, find, clone } = require('lodash')
@@ -141,9 +142,8 @@ class PyPiFetch extends AbstractFetch {
     if (response.statusCode !== 200) {
       throw new Error(`${response.statusCode} ${response.message}`)
     }
-    return new Promise(resolve => {
-      response.data.pipe(fs.createWriteStream(destination)).on('finish', () => resolve(true))
-    })
+    await pipeline(response.data, fs.createWriteStream(destination))
+    return true
   }
 }
 

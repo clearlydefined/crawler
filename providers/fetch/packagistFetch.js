@@ -3,6 +3,7 @@
 
 const AbstractFetch = require('./abstractFetch')
 const fs = require('node:fs')
+const { pipeline } = require('node:stream/promises')
 const { get } = require('lodash')
 const { getStream, callFetchWithRetry: requestRetry } = require('../../lib/fetch')
 const { promisify } = require('node:util')
@@ -99,9 +100,7 @@ class PackagistFetch extends AbstractFetch {
     if (response.statusCode !== 200) {
       throw new Error(`${response.statusCode} ${response.message}`)
     }
-    await new Promise(resolve => {
-      response.data.pipe(fs.createWriteStream(destination)).on('finish', () => resolve(null))
-    })
+    await pipeline(response.data, fs.createWriteStream(destination))
   }
 
   async _getDirRoot(location) {
