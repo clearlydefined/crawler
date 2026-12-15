@@ -5,7 +5,37 @@ const chai = require('chai')
 const expect = chai.expect
 const extract = require('../../../../providers/process/pypiExtract')
 const SourceSpec = require('../../../../lib/sourceSpec')
+const Request = require('../../../../ghcrawler').request
 const sinon = require('sinon')
+
+describe('pypiExtract schema version', () => {
+  let extractor
+
+  beforeEach(() => {
+    extractor = extract({}, sinon.stub().returns(null))
+  })
+
+  it('builds the documentKey from the current _schemaVersion', () => {
+    const request = new Request('pypi', 'cd:/pypi/pypi/-/aiohttp/3.14.5')
+    expect(extractor.getUrnFor(request)).to.equal('urn:pypi:pypi:-:aiohttp:revision:3.14.5:tool:clearlydefined:1.5.0')
+  })
+
+  it('stamps the schema and tool versions on the document', async () => {
+    const request = new Request('pypi', 'cd:/pypi/pypi/-/aiohttp/3.14.5')
+    request.document = { _metadata: { links: {} }, location: '/tmp/unused' }
+    extractor.isProcessing = () => true
+    extractor._addSummaryInfo = async () => {}
+    extractor._addFiles = async () => {}
+    extractor._createDocument = async () => {}
+    extractor.addLocalToolTasks = () => {}
+    await extractor.handle(request)
+    expect(request.document._metadata.links.self.href).to.equal(
+      'urn:pypi:pypi:-:aiohttp:revision:3.14.5:tool:clearlydefined:1.5.0'
+    )
+    expect(request.document._metadata.schemaVersion).to.equal('1.5.0')
+    expect(request.document._metadata.toolVersion).to.equal('1.3.0')
+  })
+})
 
 describe('pypiExtract source discovery', () => {
   it('handles no tags in GitHub', async () => {
